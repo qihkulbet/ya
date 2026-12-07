@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07152b" />
+  <title>QIHZZ BITRATE SETTER</title>
+  <style>
+    :root{--bg:#061326;--panel:rgba(11,31,58,.78);--line:rgba(108,210,255,.22);--cyan:#69e5ff;--blue:#399bff;--violet:#a58bff;--text:#edf8ff;--muted:#9db8cf;--good:#75f0c1}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% -15%,#174d82 0,transparent 42%),radial-gradient(circle at 100% 35%,rgba(91,72,190,.18),transparent 32%),linear-gradient(160deg,#07172d,#040b18 75%);background-attachment:fixed}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(117,215,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(117,215,255,.08) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+    .wrap{width:min(100%,760px);margin:auto;padding:22px 15px 44px;position:relative}
+    header{text-align:center;padding:12px 8px 22px}
+    .sigil{width:66px;height:66px;border:1px solid rgba(105,229,255,.55);border-radius:22px;margin:0 auto 14px;display:grid;place-items:center;transform:rotate(45deg);box-shadow:0 0 28px rgba(57,155,255,.25),inset 0 0 18px rgba(105,229,255,.12);background:linear-gradient(145deg,rgba(105,229,255,.18),rgba(165,139,255,.12))}
+    .sigil span{transform:rotate(-45deg);font-size:27px;color:var(--cyan);text-shadow:0 0 15px var(--cyan)}
+    h1{font-size:clamp(24px,6vw,36px);letter-spacing:1.4px;margin:0;font-weight:900;background:linear-gradient(90deg,#eafcff,#68ddff 48%,#b6a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{font-size:11px;letter-spacing:3px;color:#8eb6d4;margin-top:8px}
+    .tag{display:inline-block;margin-top:14px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:#bdefff;font-size:11px;letter-spacing:1px;background:rgba(16,57,91,.35)}
+    .card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(15,43,75,.88),rgba(7,20,39,.9));border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04);backdrop-filter:blur(12px)}
+    .card h2{font-size:13px;letter-spacing:1.5px;margin:0 0 14px;color:#bdefff;text-transform:uppercase}
+    .upload{border:1px dashed rgba(105,229,255,.5);border-radius:15px;padding:25px 12px;text-align:center;background:rgba(29,102,147,.1)}
+    .upload .icon{font-size:30px;margin-bottom:8px;filter:drop-shadow(0 0 9px #42cfff)}
+    .upload p{margin:5px 0;color:var(--muted);font-size:12px}
+    button,.filebtn{border:0;border-radius:12px;padding:13px 17px;color:#041324;font-weight:850;letter-spacing:.4px;background:linear-gradient(100deg,#75eaff,#6caaff 60%,#b6a2ff);box-shadow:0 5px 20px rgba(58,164,255,.2);cursor:pointer;display:inline-block}
+    button:disabled{opacity:.42;cursor:not-allowed}
+    input[type=file]{display:none}
+    .file-name{font-size:12px;color:var(--good);margin-top:12px;word-break:break-all}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    label{display:block;font-size:11px;color:#a9c6dc;margin-bottom:7px;letter-spacing:.4px}
+    select,input[type=number]{width:100%;background:#081a30;border:1px solid rgba(120,198,239,.25);border-radius:11px;color:#f0faff;padding:12px;font-size:14px;outline:none}
+    select:focus,input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(105,229,255,.1)}
+    .range-row{display:flex;align-items:center;gap:10px}
+    input[type=range]{width:100%;accent-color:#65dfff}
+    .value{min-width:76px;text-align:right;color:var(--cyan);font-weight:800;font-size:13px}
+    .hint{font-size:11px;line-height:1.55;color:#86a6bf;margin:10px 0 0}
+    .info{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+    .info div{background:rgba(2,12,25,.42);border:1px solid rgba(120,198,239,.12);padding:10px;border-radius:11px;min-width:0}
+    .info small{display:block;color:#83a8c4;font-size:10px;margin-bottom:4px}
+    .info b{font-size:12px;overflow-wrap:anywhere}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+    .secondary{background:rgba(105,229,255,.1);border:1px solid var(--line);color:#c8f5ff;box-shadow:none}
+    .primary{width:100%;margin-top:14px;padding:16px;font-size:14px}
+    .progress{height:10px;border-radius:99px;background:#06101e;overflow:hidden;border:1px solid rgba(120,198,239,.15);margin:12px 0 7px}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#58dfff,#7e9fff,#b69cff);box-shadow:0 0 15px #55dfff;transition:width .2s}
+    .status{font-size:11px;color:#a9c6dc;min-height:18px}
+    .log{white-space:pre-wrap;max-height:115px;overflow:auto;background:#030a13;border-radius:10px;padding:10px;color:#85b7d4;font:10px/1.5 ui-monospace,monospace;margin-top:10px}
+    .notice{border-left:3px solid #8d9cff;padding:10px 12px;background:rgba(91,87,170,.1);border-radius:0 10px 10px 0;color:#b7c9df;font-size:11px;line-height:1.55}
+    footer{text-align:center;color:#6f91aa;font-size:10px;letter-spacing:1px;padding:20px 0}
+    a.download{display:none;text-align:center;text-decoration:none;margin-top:12px}
+    @media(min-width:600px){.wrap{padding-top:32px}.card{padding:20px}.info{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:370px){.grid{grid-template-columns:1fr}.actions{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sigil"><span>✦</span></div>
+    <h1>QIHZZ BITRATE SETTER</h1>
+    <div class="sub">VIDEO ENCODING LAB</div>
+    <div class="tag">✧ SLIME MAGIC • MOBILE EDITION ✧</div>
+  </header>
+
+  <section class="card">
+    <h2>01 / Select video</h2>
+    <div class="upload">
+      <div class="icon">⬆</div>
+      <strong>Masukkan video kamu</strong>
+      <p>Pilih video dari galeri Android</p>
+      <label class="filebtn" for="videoFile">PILIH VIDEO</label>
+      <input id="videoFile" type="file" accept="video/*">
+      <div class="file-name" id="fileName">Belum ada video dipilih</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>02 / Encoding settings</h2>
+    <div class="grid">
+      <div><label for="resolution">RESOLUSI OUTPUT</label><select id="resolution">
+        <option value="original">Original</option><option value="854:480">480p</option><option value="1280:720">720p HD</option><option value="1920:1080" selected>1080p Full HD</option><option value="2560:1440">1440p / 2K</option><option value="3840:2160">4K UHD</option>
+      </select></div>
+      <div><label for="fps">FRAME RATE</label><select id="fps">
+        <option>24</option><option>30</option><option selected>60</option><option>90</option><option>120</option>
+      </select></div>
+      <div><label for="codec">VIDEO CODEC</label><select id="codec"><option value="libx264">H.264 (MP4)</option></select></div>
+      <div><label for="audio">AUDIO BITRATE</label><select id="audio"><option>128k</option><option selected>192k</option><option>256k</option><option>320k</option></select></div>
+    </div>
+    <div style="margin-top:18px">
+      <label for="bitrate">VIDEO BITRATE</label>
+      <div class="range-row"><input id="bitrate" type="range" min="2" max="100" value="16" step="1"><span class="value" id="bitrateValue">16 Mbps</span></div>
+      <p class="hint">Atur bitrate sesuai kebutuhan. Bitrate lebih tinggi dapat memperbesar ukuran file dan waktu proses.</p>
+    </div>
+    <div style="margin-top:16px">
+      <label for="crf">QUALITY (CRF) — lebih kecil = kualitas lebih tinggi</label>
+      <div class="range-row"><input id="crf" type="range" min="15" max="28" value="18"><span class="value" id="crfValue">18</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>03 / Source information</h2>
+    <div class="info">
+      <div><small>FILE</small><b id="metaName">—</b></div>
+      <div><small>RESOLUSI ASLI</small><b id="metaRes">—</b></div>
+      <div><small>DURASI</small><b id="metaDuration">—</b></div>
+      <div><small>UKURAN</small><b id="metaSize">—</b></div>
+    </div>
+    <button id="startBtn" class="primary" disabled>✧ START ENCODING ✧</button>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="status" id="status">Pilih video untuk memulai.</div>
+    <div class="log" id="log">System ready. Menunggu file video...</div>
+    <a class="filebtn download" id="downloadLink">DOWNLOAD HASIL VIDEO</a>
+  </section>
+
+  <div class="notice">
+    <b>Catatan perangkat:</b> Proses encoding berjalan di browser Android. Encoding 4K/120 FPS membutuhkan memori dan daya pemrosesan sangat besar; perangkat tertentu bisa lambat, panas, atau kehabisan memori. Pilihan 4K/120 FPS tidak membuat video sumber yang lebih rendah menjadi memiliki detail asli 4K/120 FPS.
+  </div>
+  <footer>QIHZZ BITRATE SETTER · POWERED BY FFmpeg</footer>
+</div>
+
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const fileInput = $('videoFile');
+  let selectedFile = null, ffmpeg = null, outputUrl = null, busy = false;
+
+  const fmtSize = bytes => {
+    if (!bytes) return '0 B';
+    const units=['B','KB','MB','GB']; let i=0,n=bytes;
+    while(n>=1024 && i<units.length-1){n/=1024;i++}
+    return `${n.toFixed(i?1:0)} ${units[i]}`;
+  };
+  const fmtTime = sec => {
+    if (!Number.isFinite(sec)) return '—';
+    const m=Math.floor(sec/60), s=Math.floor(sec%60);
+    return `${m}:${String(s).padStart(2,'0')}`;
+  };
+  function log(message) {
+    const el=$('log'); el.textContent=(el.textContent+'\n'+message).slice(-3500); el.scrollTop=el.scrollHeight;
+  }
+  function status(message){$('status').textContent=message}
+  function progress(value){$('bar').style.width=Math.max(0,Math.min(100,value))+'%'}
+
+  $('bitrate').addEventListener('input', e=>$('bitrateValue').textContent=e.target.value+' Mbps');
+  $('crf').addEventListener('input', e=>$('crfValue').textContent=e.target.value);
+
+  fileInput.addEventListener('change', async () => {
+    selectedFile=fileInput.files?.[0] || null;
+    $('downloadLink').style.display='none';
+    if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}
+    if(!selectedFile) return;
+    $('fileName').textContent=selectedFile.name;
+    $('metaName').textContent=selectedFile.name;
+    $('metaSize').textContent=fmtSize(selectedFile.size);
+    const url=URL.createObjectURL(selectedFile), video=document.createElement('video');
+    video.preload='metadata'; video.src=url;
+    video.onloadedmetadata=()=>{
+      $('metaRes').textContent=`${video.videoWidth} × ${video.videoHeight}`;
+      $('metaDuration').textContent=fmtTime(video.duration);
+      URL.revokeObjectURL(url);
+    };
+    video.onerror=()=>{URL.revokeObjectURL(url);$('metaRes').textContent='Tidak terbaca'};
+    $('startBtn').disabled=false;
+    status('Video siap diproses.');
+    $('log').textContent='File loaded: '+selectedFile.name;
+  });
+
+  async function loadEngine(){
+    if(ffmpeg) return ffmpeg;
+    status('Memuat mesin FFmpeg... pertama kali perlu koneksi internet.');
+    log('Loading FFmpeg WebAssembly core...');
+    const { FFmpeg } = await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+    const { toBlobURL } = await import('https://unpkg.com/@ffmpeg/util@0.12.2/dist/esm/index.js');
+    ffmpeg = new FFmpeg();
+    ffmpeg.on('log', ({message})=>log(message));
+    ffmpeg.on('progress', ({progress:p})=>progress(Math.round(p*100)));
+    const base='https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
+    await ffmpeg.load({
+      coreURL: await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),
+      wasmURL: await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')
+    });
+    log('FFmpeg ready.');
+    return ffmpeg;
+  }
+
+  $('startBtn').addEventListener('click', async ()=>{
+    if(!selectedFile || busy) return;
+    busy=true; $('startBtn').disabled=true; $('downloadLink').style.display='none'; progress(0);
+    try{
+      const engine=await loadEngine();
+      const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase();
+      const inputName='input.'+ext.replace(/[^a-z0-9]/g,'');
+      const outputName='qihzz_bitrate_setter.mp4';
+      status('Menyiapkan file video...');
+      await engine.writeFile(inputName,new Uint8Array(await selectedFile.arrayBuffer()));
+      const resolution=$('resolution').value;
+      const fps=Number($('fps').value);
+      const bitrate=Number($('bitrate').value);
+      const crf=Number($('crf').value);
+      const audio=$('audio').value;
+      const vf=[];
+      if(resolution!=='original') vf.push(`scale=${resolution}:force_original_aspect_ratio=decrease,pad=${resolution}:(ow-iw)/2:(oh-ih)/2`);
+      vf.push(`fps=${fps}`);
+      const args=['-i',inputName,'-vf',vf.join(','),'-c:v','libx264','-preset','ultrafast','-b:v',bitrate+'M','-maxrate',bitrate+'M','-bufsize',(bitrate*2)+'M','-crf',String(crf),'-pix_fmt','yuv420p','-c:a','aac','-b:a',audio,'-movflags','+faststart','-y',outputName];
+      log('Encoding command: '+args.join(' '));
+      status('Encoding video berjalan. Jangan tutup tab browser.');
+      await engine.exec(args);
+      status('Menyiapkan hasil...');
+      const data=await engine.readFile(outputName);
+      const blob=new Blob([data.buffer],{type:'video/mp4'});
+      outputUrl=URL.createObjectURL(blob);
+      const link=$('downloadLink');
+      link.href=outputUrl; link.download='QIHZZ_BITRATE_SETTER.mp4'; link.style.display='block';
+      progress(100); status('Selesai! Video siap diunduh.');
+      log('Done. Output size: '+fmtSize(blob.size));
+      try{await engine.deleteFile(inputName);await engine.deleteFile(outputName)}catch(e){}
+    }catch(err){
+      console.error(err); status('Encoding gagal: '+(err?.message||err));
+      log('ERROR: '+(err?.message||String(err)));
+      log('Coba file lebih pendek/kecil, turunkan resolusi atau FPS, lalu ulangi.');
+    }finally{busy=false;$('startBtn').disabled=!selectedFile}
+  });
+</script>
+</body>
+</html>
